@@ -1,0 +1,14 @@
+# This file replaces .gitignore for the upload, so secrets and local files must be listed here.
+.env*
+.certs
+.git
+.github
+node_modules
+dist
+# Not part of the web app
+/assets
+mock
+tests
+*.md
+server.js
+Dockerfile

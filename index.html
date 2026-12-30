@@ -1,0 +1,491 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <!-- Changed from live-translator (Apache-2.0, Copyright 2025 Google LLC). See THIRD_PARTY_NOTICES.md. -->
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="theme-color" content="#ffffff">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <meta name="apple-mobile-web-app-title" content="Translator">
+    <title>Live Translator</title>
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+    <link rel="apple-touch-icon" href="/icons/icon-192.png">
+    <link rel="manifest" href="/manifest.json" crossorigin="use-credentials">
+    <!-- theme-source: fallback - a switch of this project with CSS transitions only -->
+    <script>
+      /* Sets the theme before the first paint. */
+      (() => {
+        const STORAGE_KEY = 'live-translator.theme';
+        let saved = null;
+        try { saved = localStorage.getItem(STORAGE_KEY); } catch {}
+        // Light is the default even when the OS is dark. Dark only after the viewer picks it.
+        document.documentElement.dataset.theme = saved === 'light' || saved === 'dark' ? saved : 'light';
+      })();
+    </script>
+    <style>
+      /* Theme switch: sun is light, moon is dark. */
+      .theme-sw{position:relative;flex:none;width:60px;height:34px;padding:0;border:0;border-radius:17px;background:var(--track);cursor:pointer;transition:background-color .2s}
+      .theme-sw[aria-checked="true"]{background:var(--track-on)}
+      .theme-sw:focus-visible{outline:2px solid var(--focus);outline-offset:3px}
+      .theme-sw span{position:absolute;top:3px;left:3px;display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--knob);transition:translate .2s ease-out}
+      .theme-sw[aria-checked="true"] span{translate:26px 0}
+      .theme-sw svg{width:18px;height:18px}
+      .theme-sw .sun{color:var(--sun)}
+      .theme-sw .moon{color:var(--moon)}
+      .theme-sw[aria-checked="true"] .sun,.theme-sw[aria-checked="false"] .moon{display:none}
+      @media (prefers-reduced-motion:reduce){.theme-sw,.theme-sw span{transition:none}}
+    </style>
+    <link rel="stylesheet" href="/src/style.css">
+    <script type="module" src="/src/main.js"></script>
+  </head>
+
+  <body data-ui="idle">
+    <svg width="0" height="0" class="sr-only" aria-hidden="true"><defs>
+      <symbol id="i-mic" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3"/></symbol>
+      <symbol id="i-mic-off" viewBox="0 0 24 24"><path d="M15 9.5V6a3 3 0 0 0-5.7-1.3M9 9v2a3 3 0 0 0 4.6 2.5M5.5 11.5a6.5 6.5 0 0 0 10.6 5M18.5 11.5a6.4 6.4 0 0 1-.6 2.7M12 18v3M4 3l16 18"/></symbol>
+      <symbol id="i-keyboard" viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="12" rx="2.5"/><path d="M7 10h.01M10.3 10h.01M13.7 10h.01M17 10h.01M8.5 14.2h7"/></symbol>
+      <symbol id="i-stop" viewBox="0 0 24 24"><rect x="6.5" y="6.5" width="11" height="11" rx="2"/></symbol>
+      <symbol id="i-swap" viewBox="0 0 24 24"><path d="M4 9h15l-3.5-3.5M20 15H5l3.5 3.5"/></symbol>
+      <symbol id="i-faces" viewBox="0 0 24 24"><path d="M3 12h18"/><circle cx="12" cy="6" r="2.6"/><circle cx="12" cy="18" r="2.6"/><path d="M7 9.2h.01M17 9.2h.01M7 14.8h.01M17 14.8h.01"/></symbol>
+      <symbol id="i-chat" viewBox="0 0 24 24"><path d="M4 6h11M4 10.5h7M9 15h11M13 19.5h7"/></symbol>
+      <symbol id="i-sliders" viewBox="0 0 24 24"><path d="M4 8h9M19 8h1M4 16h1M11 16h9"/><circle cx="16" cy="8" r="2.5"/><circle cx="8" cy="16" r="2.5"/></symbol>
+      <symbol id="i-sound" viewBox="0 0 24 24"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5zM15.5 9a4.2 4.2 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11"/></symbol>
+      <symbol id="i-expand" viewBox="0 0 24 24"><path d="M9 4H4v5M15 4h5v5M9 20H4v-5M15 20h5v-5"/></symbol>
+      <symbol id="i-copy" viewBox="0 0 24 24"><rect x="8.5" y="8.5" width="11" height="11" rx="2"/><path d="M15.5 8.5V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v7.5a2 2 0 0 0 2 2h2.5"/></symbol>
+      <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14M13.5 6.5 19 12l-5.5 5.5"/></symbol>
+      <symbol id="i-down" viewBox="0 0 24 24"><path d="M12 5v14M6.5 13.5 12 19l5.5-5.5"/></symbol>
+      <symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
+      <symbol id="i-save" viewBox="0 0 24 24"><path d="M12 4v11M7.5 11 12 15.5 16.5 11M4.5 19.5h15"/></symbol>
+      <symbol id="i-book" viewBox="0 0 24 24"><path d="M5 5.5A2.5 2.5 0 0 1 7.5 3H19v15H7.5A2.5 2.5 0 0 0 5 20.5zM5 20.5A2.5 2.5 0 0 0 7.5 21H19v-3"/></symbol>
+      <symbol id="i-caption" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="M7 15h5M15 15h2M7 11.5h2M12 11.5h5"/></symbol>
+      <symbol id="i-phone" viewBox="0 0 24 24"><rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M12 8v6M9.5 11.5 12 14l2.5-2.5"/></symbol>
+      <symbol id="i-gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 3v2.5M12 18.5V21M3 12h2.5M18.5 12H21M5.6 5.6l1.8 1.8M16.6 16.6l1.8 1.8M5.6 18.4l1.8-1.8M16.6 7.4l1.8-1.8"/></symbol>
+      <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4.5 7h15M9.5 7V4.5h5V7M6.5 7l1 13h9l1-13M10.2 11v5.5M13.8 11v5.5"/></symbol>
+      <symbol id="i-warn" viewBox="0 0 24 24"><path d="M12 4 2.8 19.5h18.4zM12 10v4.5M12 17h.01"/></symbol>
+      <symbol id="i-camera" viewBox="0 0 24 24"><path d="M4 8h3.2l1.6-2.5h6.4L16.8 8H20a1.5 1.5 0 0 1 1.5 1.500v8A1.5 1.5 0 0 1 20 19H4a1.5 1.5 0 0 1-1.5-1.500v-8A1.5 1.5 0 0 1 4 8z"/><circle cx="12" cy="13.2" r="3.3"/></symbol>
+      <symbol id="i-back" viewBox="0 0 24 24"><path d="M19 12H5M10.5 6.5 5 12l5.5 5.5"/></symbol>
+      <symbol id="i-light" viewBox="0 0 24 24"><path d="M13 2.5 5.5 13.5H11L10 21.5 18.5 10H13z"/></symbol>
+      <symbol id="i-image" viewBox="0 0 24 24"><rect x="3" y="4.5" width="18" height="15" rx="2.5"/><circle cx="8.5" cy="9.5" r="1.5"/><path d="m4 17 5-4.5 3.5 3 3-2.5 4.5 4"/></symbol>
+      <symbol id="i-expand" viewBox="0 0 24 24"><path d="M9 4H4v5M15 4h5v5M9 20H4v-5M15 20h5v-5"/></symbol>
+      <symbol id="i-flip" viewBox="0 0 24 24"><path d="M4 12a8 8 0 0 1 13.7-5.6L20 8.5M20 4v4.5h-4.5M20 12a8 8 0 0 1-13.7 5.6L4 15.5M4 20v-4.5h4.5"/></symbol>
+    </defs></svg>
+
+    <p id="announcer" class="sr-only" role="status"></p>
+    <div class="app">
+      <header class="app-header">
+        <h1 class="sr-only">Live Translator</h1>
+        <div class="language-selector">
+          <span class="auto-detect-label" id="autoDetectLabel" hidden data-i18n="translateToLabel">통역 언어</span>
+          <div class="custom-select" id="sourceLangWrapper">
+            <button class="custom-select-trigger" id="sourceLangTrigger" type="button" aria-haspopup="listbox" aria-expanded="false" aria-controls="sourceLangDropdown">한국어</button>
+            <div class="custom-select-dropdown" id="sourceLangDropdown" role="listbox"></div>
+            <input type="hidden" id="sourceLang" value="ko">
+          </div>
+          <button type="button" class="lang-swap-btn" id="swapLangBtn" aria-label="두 언어 바꾸기" data-i18n-aria="swapTitle"><svg class="ic" aria-hidden="true"><use href="#i-swap"/></svg></button>
+          <div class="custom-select" id="targetLangWrapper">
+            <button class="custom-select-trigger" id="targetLangTrigger" type="button" aria-haspopup="listbox" aria-expanded="false" aria-controls="targetLangDropdown">영어</button>
+            <div class="custom-select-dropdown" id="targetLangDropdown" role="listbox"></div>
+            <input type="hidden" id="targetLang" value="en">
+          </div>
+        </div>
+        <div class="connection-status" aria-live="polite">
+          <span class="status-indicator" id="statusIndicator" aria-hidden="true"></span>
+          <span id="statusText">대기 중</span>
+        </div>
+        <button type="button" id="toggleSplitViewBtn" class="head-btn face-btn" aria-pressed="false" aria-label="마주 보기"><svg class="ic" aria-hidden="true"><use href="#i-faces"/></svg><span>마주 보기</span></button>
+        <button type="button" id="faceCameraBtn" class="head-btn" aria-label="카메라" title="카메라" data-i18n-aria="guideBtn"><svg class="ic" aria-hidden="true"><use href="#i-camera"/></svg></button>
+        <!-- aria-checked="true" means dark. -->
+        <button type="button" class="theme-sw" role="switch" aria-checked="false" aria-label="다크 테마" data-i18n-aria="themeLabel">
+          <span>
+            <svg class="sun" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="4" fill="currentColor"/><path d="M10 1v3M10 16v3M1 10h3M16 10h3M3.6 3.6l2.2 2.2M14.2 14.2l2.2 2.2M16.4 3.6l-2.2 2.2M5.8 14.2l-2.2 2.2" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+            <svg class="moon" viewBox="0 0 20 20" aria-hidden="true"><path d="M8 2a8 8 0 1 0 10 10A7 7 0 0 1 8 2z" fill="currentColor"/></svg>
+          </span>
+        </button>
+        <button type="button" id="moreBtn" class="head-btn more-btn" aria-haspopup="dialog" aria-label="더 보기" data-i18n-aria="moreBtn"><svg class="ic" aria-hidden="true"><use href="#i-sliders"/></svg><span data-i18n="moreBtn">더 보기</span></button>
+      </header>
+
+      <div id="cameraPreviewWrap" class="camera-preview-wrap hidden">
+        <video id="cameraPreviewVideo" autoplay playsinline muted></video>
+        <div class="camera-preview-actions">
+          <button type="button" id="cameraFlipBtn" aria-label="카메라 전환" data-i18n-aria="cameraFlipBtn"><svg class="ic" aria-hidden="true"><use href="#i-flip"/></svg></button>
+          <button type="button" id="cameraCloseBtn" aria-label="카메라 끄기" data-i18n-aria="cameraCloseBtn"><svg class="ic" aria-hidden="true"><use href="#i-close"/></svg></button>
+        </div>
+      </div>
+
+      <main id="messages" class="feed" aria-label="대화" data-i18n-aria="feedLabel" tabindex="0">
+        <section id="emptyState" class="empty">
+          <h2 id="emptyTitle"></h2>
+          <p id="emptyHint" data-i18n="emptyHint">말하기 전에 이 문장부터 보여 줘도 돼요.</p>
+          <ul id="starters" class="starters"></ul>
+        </section>
+      </main>
+      <section id="guide" class="guide" aria-labelledby="guideTitle">
+        <div class="guide-view">
+          <video id="guideVideo" autoplay playsinline muted></video>
+          <div class="cam-text" role="group" aria-label="카메라에 보이는 글자 번역" data-i18n-aria="camTextLabel"><div id="camLayer"></div></div>
+          <p id="guideOff" class="guide-off"><svg class="ic" aria-hidden="true"><use href="#i-camera"/></svg><span data-i18n="guideCameraOff">카메라가 꺼져 있어요</span></p>
+          <input type="file" id="camFile" accept="image/*" hidden>
+          <div class="guide-bar">
+            <button type="button" id="guideBackBtn" aria-label="통역으로" data-i18n-aria="guideBack"><svg class="ic" aria-hidden="true"><use href="#i-back"/></svg><span data-i18n="guideBack">통역으로</span></button>
+            <div class="guide-tools">
+              <button type="button" id="camLightBtn" aria-pressed="false" aria-label="조명" data-i18n-aria="camLight" hidden><svg class="ic" aria-hidden="true"><use href="#i-light"/></svg></button>
+              <button type="button" id="guideFlipBtn" aria-label="카메라 전환" data-i18n-aria="cameraFlipBtn"><svg class="ic" aria-hidden="true"><use href="#i-flip"/></svg></button>
+              <button type="button" id="camPhotoBtn" aria-label="사진 열기" data-i18n-aria="camOpenPhoto"><svg class="ic" aria-hidden="true"><use href="#i-image"/></svg><span data-i18n="camOpenPhoto">사진 열기</span></button>
+              <button type="button" id="camBareBtn" aria-pressed="false" aria-label="버튼 숨기기" data-i18n-aria="camHideButtons" hidden><svg class="ic" aria-hidden="true"><use href="#i-expand"/></svg></button>
+            </div>
+          </div>
+        </div>
+        <div class="guide-low">
+          <div id="camBig" class="cam-big" hidden>
+            <button type="button" id="camBigClose" class="sq" aria-label="닫기" data-i18n-aria="closeBtn"><svg class="ic" aria-hidden="true"><use href="#i-close"/></svg></button>
+            <p id="camBigText"></p>
+            <p id="camBigFrom" class="cam-from"></p>
+            <small id="camBigRate"></small>
+          </div>
+          <div class="cam-extra">
+            <button type="button" id="camLastBtn" hidden><svg class="ic" aria-hidden="true"><use href="#i-image"/></svg><span data-i18n="camLastPhoto">마지막 사진 보기</span></button>
+            <button type="button" id="camZoomBtn" hidden></button>
+          </div>
+          <div class="cam-bar" id="camBar" hidden>
+            <button type="button" id="camTextBtn" aria-pressed="true"><i class="tick" aria-hidden="true"></i><span data-i18n="camTextBtn">글자 번역</span></button>
+            <p id="camState" class="cam-state"></p>
+            <button type="button" id="camFreezeBtn"><svg class="ic" aria-hidden="true"><use href="#i-camera"/></svg><span data-i18n="camShoot">촬영</span></button>
+          </div>
+          <div class="cam-bar cam-shot" id="camShot" hidden>
+            <button type="button" id="camAgainBtn" data-i18n="camAgain">다시 찍기</button>
+            <button type="button" id="camOriginalBtn">원본 보기</button>
+            <button type="button" id="camSaveBtn" disabled><svg class="ic" aria-hidden="true"><use href="#i-save"/></svg><span data-i18n="camSave">저장·공유</span></button>
+          </div>
+        <div id="guideFeed" class="guide-feed" tabindex="0">
+          <div id="guideIntro" class="guide-intro">
+            <h2 id="guideTitle" data-i18n="guideTitle">보면서 말로 물어볼 수도 있어요</h2>
+            <ul id="guideExamples"></ul>
+            <p data-i18n="guidePrivacy">카메라를 켜면 촬영을 누르지 않아도 글자가 보일 때 사진을 자동으로 Google이나 OpenAI로 보내요. 말로 물어보면 화면과 말을 OpenAI로 보내요. 이 기기에는 저장하지 않아요.</p>
+          </div>
+          <p id="guideWorking" class="guide-working" hidden></p>
+        </div>
+        </div>
+      </section>
+      <button type="button" id="toLatestBtn" class="to-latest" hidden><svg class="ic" aria-hidden="true"><use href="#i-down"/></svg><span data-i18n="toLatest">최신 대화로</span></button>
+
+      <div id="retryToast" class="notice" role="alert" hidden>
+        <svg class="ic" aria-hidden="true"><use href="#i-warn"/></svg>
+        <p><strong id="retryToastTitle"></strong><span id="retryToastMsg"></span></p>
+        <button type="button" id="retryNowBtn"></button>
+        <button type="button" id="dismissRetryToast" class="notice-close" aria-label="닫기" data-i18n-aria="closeBtn"><svg class="ic" aria-hidden="true"><use href="#i-close"/></svg></button>
+      </div>
+
+      <footer id="mobilePttDock" class="dock">
+        <button type="button" id="togglePhraseDrawerBtn" class="side" aria-haspopup="dialog"><svg class="ic" aria-hidden="true"><use href="#i-keyboard"/></svg><span data-i18n="phraseDrawerBtn">문구·입력</span></button>
+        <button type="button" id="guideCameraBtn" class="side"><svg class="ic" aria-hidden="true"><use href="#i-camera"/></svg><span></span></button>
+        <button type="button" id="startAudioButton" class="main-btn">
+          <svg class="ic" aria-hidden="true"><use href="#i-mic"/></svg>
+          <span class="voice-eq" id="micVoiceEq" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>
+          <span><b id="micBtnLabel">통역 시작</b><small id="micBtnSub">한 번 누르면 양쪽 말을 들어요</small></span>
+        </button>
+        <button type="button" id="stopSessionButton" class="side" hidden><svg class="ic" aria-hidden="true"><use href="#i-stop"/></svg><span data-i18n="idleBtn">끝내기</span></button>
+        <button type="button" id="guideBtn" class="side"><svg class="ic" aria-hidden="true"><use href="#i-camera"/></svg><span data-i18n="guideBtn">카메라</span></button>
+      </footer>
+
+      <section id="panePartner" class="half half-partner">
+        <div id="messagesB" class="half-text">
+          <p id="guideB" class="half-guide"></p>
+          <p id="noteB" class="half-note"></p>
+        </div>
+        <button type="button" id="speakerBBtn" class="talk" data-speaker="B">
+          <span id="paneBFlag" class="pane-flag-slot"></span>
+          <svg class="ic" aria-hidden="true"><use href="#i-mic"/></svg>
+          <span class="voice-eq" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>
+          <span><b id="speakerBLabel"></b><small id="speakerBState"></small></span>
+        </button>
+      </section>
+      <section id="paneMe" class="half half-me">
+        <div id="messagesA" class="half-text">
+          <p id="guideA" class="half-guide"></p>
+          <p id="noteA" class="half-note"></p>
+        </div>
+        <button type="button" id="speakerABtn" class="talk" data-speaker="A">
+          <span id="paneAFlag" class="pane-flag-slot"></span>
+          <svg class="ic" aria-hidden="true"><use href="#i-mic"/></svg>
+          <span class="voice-eq" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>
+          <span><b id="speakerALabel"></b><small id="speakerAState"></small></span>
+        </button>
+      </section>
+    </div>
+
+    <dialog id="moreSheet" class="sheet" aria-labelledby="moreTitle">
+      <header>
+        <h2 id="moreTitle" data-i18n="moreBtn">더 보기</h2>
+        <button type="button" class="sq" data-close-sheet aria-label="닫기" data-i18n-aria="closeBtn"><svg class="ic" aria-hidden="true"><use href="#i-close"/></svg></button>
+      </header>
+      <div class="opt">
+        <span class="name" data-i18n="listenModeLabel">듣는 방식</span>
+        <div class="seg" id="listenModeSeg" role="radiogroup" aria-label="듣는 방식" data-i18n-aria="listenModeLabel"><label><input type="radio" id="autoToggle" name="listenMode" value="auto" checked><span data-i18n="modeAuto">자동</span></label><label><input type="radio" id="pttToggle" name="listenMode" value="hold"><span data-i18n="pttLabel">누르고 말하기</span></label><label><input type="radio" id="simulToggle" name="listenMode" value="simul"><span data-i18n="simulLabel">동시통역</span></label></div>
+        <p id="listenModeHint" class="hint"></p>
+        <div id="simulDirectionBar" class="seg simul-direction-bar" role="group" aria-label="통역 방향" data-i18n-aria="simulDirLabel" hidden>
+          <button type="button" class="simul-dir-btn" data-dir="speak"></button>
+          <button type="button" class="simul-dir-btn" data-dir="listen"></button>
+        </div>
+      </div>
+      <div class="opt">
+        <span class="name" data-i18n="toneLabel">말투</span>
+        <div class="seg" id="quickToneBtn" role="radiogroup" aria-label="말투" data-i18n-aria="toneLabel"><label><input type="radio" name="tone" value="polite" checked><span data-i18n="toneShortPolite">존댓말</span></label><label><input type="radio" name="tone" value="casual"><span data-i18n="toneShortCasual">반말</span></label><label><input type="radio" name="tone" value="formal"><span data-i18n="toneShortFormal">비즈니스</span></label></div>
+      </div>
+      <div class="opt">
+        <span class="name" data-i18n="speedLabel">읽는 속도</span>
+        <div class="seg" id="speedBtn" role="radiogroup" aria-label="읽는 속도" data-i18n-aria="speedLabel"><label><input type="radio" name="speed" value="0.85"><span data-i18n="speedSlow">느리게</span></label><label><input type="radio" name="speed" value="1" checked><span data-i18n="speedNormal">보통</span></label><label><input type="radio" name="speed" value="1.15"><span data-i18n="speedFast">빠르게</span></label></div>
+      </div>
+      <div class="opt opt-switch">
+        <span class="name" data-i18n="soundLabel">번역을 소리로 읽기</span>
+        <button type="button" id="outputMuteButton" class="onoff" role="switch" aria-checked="true" aria-label="번역을 소리로 읽기" data-i18n-aria="soundLabel"></button>
+      </div>
+      <div class="opt">
+        <span class="name" data-i18n="engineLabel">통역 엔진</span>
+        <div class="seg" id="engineSwitch" role="radiogroup" aria-label="통역 엔진" data-i18n-aria="engineLabel"><label><input type="radio" id="engineGptBtn" name="engine" value="gpt-live"><span data-i18n="engineGpt">GPT-Live</span></label><label><input type="radio" id="engineGeminiBtn" name="engine" value="gemini" checked><span data-i18n="engineGemini">Gemini</span></label></div>
+        <p class="hint" data-i18n="engineHint">GPT-Live가 더 빨리 통역해요. 요금은 1분에 $0.05예요. 연결이 안 되면 다른 엔진이 이어서 통역해요.</p>
+      </div>
+      <div class="opt opt-switch" id="cameraRow" hidden>
+        <span class="name" data-i18n="cameraLabel">카메라로 함께 보기</span>
+        <button type="button" id="cameraToggleBtn" class="onoff" role="switch" aria-checked="false" aria-label="카메라로 함께 보기" data-i18n-aria="cameraLabel"></button>
+      </div>
+      <div class="opt opt-switch" id="flipRow" hidden>
+        <span class="name" data-i18n="flipBtn">상대 화면 뒤집기</span>
+        <button type="button" id="flipPartnerBtn" class="onoff" role="switch" aria-checked="true" aria-label="상대 화면 뒤집기" data-i18n-aria="flipBtn"></button>
+      </div>
+      <ul class="grid">
+          <li><button type="button" id="exportChatBtn"><svg class="ic" aria-hidden="true"><use href="#i-save"/></svg><span data-i18n="exportBtn">대화 저장</span></button></li>
+          <li><button type="button" id="openGlossary"><svg class="ic" aria-hidden="true"><use href="#i-book"/></svg><span data-i18n="glossaryBtn">용어집</span></button></li>
+          <li><button type="button" id="openOverlay"><svg class="ic" aria-hidden="true"><use href="#i-caption"/></svg><span data-i18n="captionBtn">자막창</span></button></li>
+          <li><button type="button" id="installAppBtn"><svg class="ic" aria-hidden="true"><use href="#i-phone"/></svg><span data-i18n="installAppBtn">앱 설치</span></button></li>
+          <li><button type="button" id="openAudio"><svg class="ic" aria-hidden="true"><use href="#i-gear"/></svg><span data-i18n="settingsBtn">설정</span></button></li>
+          <li><button type="button" id="clearChatBtn" class="danger"><svg class="ic" aria-hidden="true"><use href="#i-trash"/></svg><span data-i18n="clearBtn">대화 지우기</span></button></li>
+      </ul>
+      <div class="cost">
+        <span><span data-i18n="costLabel">앱을 연 뒤 예상 비용</span><small id="activeModelBadge"></small></span>
+        <b id="costBadge" class="cost-badge">$0.00 · 00:00</b>
+      </div>
+      <p class="sheet-note" data-i18n="privacyNote">말은 OpenAI나 Google로 보내요. 카메라를 켜면 촬영을 누르지 않아도 글자가 보일 때 사진을 자동으로 보내요. 최근 대화 100개는 이 기기에 저장해요.</p>
+    </dialog>
+
+    <dialog id="phraseSheet" class="sheet" aria-labelledby="phraseTitle">
+      <header>
+        <h2 id="phraseTitle" data-i18n="phraseDrawerBtn">문구·입력</h2>
+        <button type="button" class="sq" data-close-sheet aria-label="닫기" data-i18n-aria="closeBtn"><svg class="ic" aria-hidden="true"><use href="#i-close"/></svg></button>
+      </header>
+      <div id="quickPhraseDrawer">
+        <form id="textTranslateForm" class="typing">
+          <textarea id="textTranslateInput" rows="2" autocomplete="off"></textarea>
+          <button type="submit" id="textTranslateSendBtn" data-i18n="sendTextBtn">통역</button>
+        </form>
+        <div id="phraseCatTabs" class="phrase-cat-tabs" role="tablist" aria-label="상황" data-i18n-aria="phraseTabsLabel"></div>
+        <div id="emergencyCalls" class="kit-calls" hidden></div>
+        <form id="wonCalc" class="kit-won" hidden>
+          <label><span id="wonPriceLabel"></span><input type="text" id="wonPrice" inputmode="decimal" autocomplete="off" maxlength="12" enterkeyhint="done"></label>
+          <label><span data-i18n="wonPeople">나눌 사람</span><select id="wonPeople"></select></label>
+          <output id="wonResult" for="wonPrice wonPeople"></output>
+        </form>
+        <div id="phraseChips" class="phrase-chips"></div>
+      </div>
+    </dialog>
+
+    <dialog id="loginSheet" class="sheet" aria-labelledby="loginTitle">
+      <header>
+        <h2 id="loginTitle" data-i18n="loginTitle">비밀번호 입력</h2>
+        <button type="button" class="sq" data-close-sheet aria-label="닫기" data-i18n-aria="closeBtn"><svg class="ic" aria-hidden="true"><use href="#i-close"/></svg></button>
+      </header>
+      <form id="loginForm" class="login">
+        <p data-i18n="loginHint">통역 요금이 드는 앱이라 주인만 쓸 수 있어요. 이 기기에서 한 번만 입력하면 돼요.</p>
+        <input type="text" name="username" value="owner" autocomplete="username" class="sr-only" tabindex="-1" aria-hidden="true" readonly>
+        <label for="loginPassword" data-i18n="loginLabel">비밀번호</label>
+        <input type="password" id="loginPassword" autocomplete="current-password" required aria-describedby="loginError">
+        <p id="loginError" class="login-error" role="alert"></p>
+        <button type="submit" id="loginSubmit" data-i18n="loginSubmit">확인</button>
+      </form>
+    </dialog>
+
+    <dialog id="keySheet" class="sheet" aria-labelledby="keysTitle">
+      <header>
+        <h2 id="keysTitle" data-i18n="keysTitle">API 키</h2>
+        <button type="button" class="sq" data-close-sheet aria-label="닫기" data-i18n-aria="closeBtn"><svg class="ic" aria-hidden="true"><use href="#i-close"/></svg></button>
+      </header>
+      <form id="keyForm" class="login keys" novalidate>
+        <p data-i18n="keysHint">내 API 키로 통역해요. 둘 중 하나만 있어도 돼요. 요금은 키를 만든 계정으로 나가요.</p>
+        <div class="key-head"><label for="openaiApiKeyInput" data-i18n="openaiKeyLabel">OpenAI API 키</label><a href="https://platform.openai.com/api-keys" target="_blank" rel="noopener noreferrer" data-i18n="keysGetOpenAi">OpenAI 키 만들기</a></div>
+        <small class="field-note" data-i18n="keysOpenAiUse">대화 통역, 카메라 번역, 카메라를 보며 말로 물어보기</small>
+        <div class="api-key-row"><input type="password" id="openaiApiKeyInput" placeholder="sk-..." autocomplete="off" autocapitalize="off" spellcheck="false" aria-describedby="openaiApiKeyStatus"><button type="button" id="clearOpenAiKeyBtn" class="btn-secondary" data-i18n="removeBtn" hidden>지우기</button></div>
+        <small class="field-note" id="openaiApiKeyStatus" role="status"></small>
+        <div class="key-head"><label for="apiKeyInput" data-i18n="geminiKeyLabel">Gemini API 키</label><a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener noreferrer" data-i18n="keysGetGemini">Gemini 키 만들기</a></div>
+        <small class="field-note" data-i18n="keysGeminiUse">대화 통역, 카메라 번역, 동시통역, 누르고 말하기</small>
+        <div class="api-key-row"><input type="password" id="apiKeyInput" placeholder="AIza..." autocomplete="off" autocapitalize="off" spellcheck="false" aria-describedby="apiKeyStatus"><button type="button" id="clearApiKeyBtn" class="btn-secondary" data-i18n="removeBtn" hidden>지우기</button></div>
+        <small class="field-note" id="apiKeyStatus" role="status"></small>
+        <small class="field-note" data-i18n="keysPrivacy">키는 이 브라우저에만 저장돼요. 통역을 시작하거나 사진을 번역할 때 이 앱의 서버를 거쳐 전달되고, 서버에는 저장하지 않아요. 직접 설치했거나 믿을 수 있는 주소에서만 넣어 주세요.</small>
+        <p id="keyError" class="login-error" role="alert"></p>
+        <button type="submit" id="keySubmit" data-i18n="keysSubmit">확인하고 저장</button>
+      </form>
+    </dialog>
+
+    <dialog id="lastPhoto" class="photo-view" aria-label="마지막 사진 보기" data-i18n-aria="camLastPhoto">
+      <canvas id="lastPhotoView" role="img" aria-label="마지막 사진 보기" data-i18n-aria="camLastPhoto"></canvas>
+      <div class="show-bar">
+        <button type="button" id="lastPhotoSaveBtn" class="act"><svg class="ic" aria-hidden="true"><use href="#i-save"/></svg><span data-i18n="camSave">저장·공유</span></button>
+        <button type="button" class="act" data-close-sheet><svg class="ic" aria-hidden="true"><use href="#i-close"/></svg><span data-i18n="closeBtn">닫기</span></button>
+      </div>
+    </dialog>
+
+    <dialog id="showCardOverlay" class="show" aria-label="크게 보기" data-i18n-aria="showCardBtn">
+      <div id="showCardContent" class="show-body"><div class="show-page"><p id="showCardPrimary"></p></div></div>
+      <p id="showCardMeaning" class="show-meaning" hidden></p>
+      <div class="show-bar">
+        <button type="button" id="showCardFlipBtn" class="act" aria-pressed="false"><svg class="ic" aria-hidden="true"><use href="#i-flip"/></svg><span data-i18n="showFlipBtn">상대 쪽으로 돌리기</span></button>
+        <button type="button" id="showCardReplayBtn" class="act"><svg class="ic" aria-hidden="true"><use href="#i-sound"/></svg><span data-i18n="replayBtn">다시 듣기</span></button>
+        <button type="button" id="showCardCopyBtn" class="act"><svg class="ic" aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="copyBtn">복사</span></button>
+        <button type="button" id="showCardCloseBtn" class="act"><svg class="ic" aria-hidden="true"><use href="#i-close"/></svg><span data-i18n="closeBtn">닫기</span></button>
+      </div>
+    </dialog>
+
+    <div class="modal-overlay hidden" id="glossaryOverlay">
+      <div class="modal" role="dialog" aria-modal="true" aria-labelledby="glossaryTitle">
+        <div class="modal-header">
+          <h2 id="glossaryTitle" data-i18n="glossaryTitle">용어집</h2>
+          <button class="modal-close" id="closeGlossary" aria-label="닫기" data-i18n-aria="closeBtn" type="button"><svg class="ic" aria-hidden="true"><use href="#i-close"/></svg></button>
+        </div>
+        <div class="modal-body">
+          <label class="ptt-toggle">
+            <input type="checkbox" id="glossaryEnabledToggle" checked>
+            <span class="ptt-slider"></span>
+            <span class="ptt-label" data-i18n="glossaryUse">용어집 사용하기</span>
+          </label>
+          <p class="modal-hint" data-i18n="glossaryHint">이름이나 전문 용어를 정해 둔 말로 통역해요. 이 브라우저에만 저장돼요.</p>
+          <div class="glossary-current">
+            <div class="glossary-current-header">
+              <span><span data-i18n="glossaryCountLabel">등록한 용어</span> <span id="glossaryCount">0</span></span>
+              <span id="glossaryStatus" class="glossary-status"></span>
+            </div>
+            <div id="glossaryList" class="glossary-list"></div>
+          </div>
+          <p class="modal-hint" data-i18n="glossaryCsvHint">CSV 파일은 한 줄에 "원문,번역" 순서로 적어 주세요. 화면에 다르게 보여 주려면 "원문,번역,표시"로 적어 주세요.</p>
+          <div class="glossary-upload">
+            <label class="file-label btn-secondary"><input type="file" id="glossaryFile" class="sr-only" accept=".csv,text/csv"><span data-i18n="glossaryFileLabel">CSV 파일 고르기</span></label>
+            <button id="resetGlossary" type="button" class="glossary-reset"><span data-i18n="glossaryReset">용어 모두 지우기</span></button>
+          </div>
+          <div id="glossarySimulNote" class="glossary-simul-note" hidden data-i18n="glossarySimulNote">동시통역에서 용어집을 쓰면 통역 모델이 자동으로 바뀔 수 있어요.</div>
+          <div class="routing-select-wrap">
+            <label for="glossaryRoutingSelect" data-i18n="routingLabel">동시통역에서 용어집을 쓰는 방법</label>
+            <select id="glossaryRoutingSelect">
+              <option value="translate-first" data-i18n="routingAuto">번역 전용 모델 먼저, 안 되면 전환</option>
+              <option value="live-fallback" data-i18n="routingLive">용어집을 쓸 때는 항상 대화 모델</option>
+            </select>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="modal-overlay hidden" id="audioOverlay">
+      <div class="modal" role="dialog" aria-modal="true" aria-labelledby="audioTitle">
+        <div class="modal-header">
+          <h2 id="audioTitle" data-i18n="settingsBtn">설정</h2>
+          <button class="modal-close" id="closeAudio" aria-label="닫기" data-i18n-aria="closeBtn" type="button"><svg class="ic" aria-hidden="true"><use href="#i-close"/></svg></button>
+        </div>
+        <div class="modal-body">
+            <div class="audio-setting">
+              <label for="uiLangSelect" data-i18n="uiLangLabel">화면 언어</label>
+              <select id="uiLangSelect"><option value="auto" data-i18n="uiLangAuto">브라우저 언어 따라가기</option><option value="ko">한국어</option><option value="en">English</option></select>
+            </div>
+            <div class="audio-setting">
+              <label for="voiceSelect" data-i18n="voiceLabel">통역 목소리</label>
+              <select id="voiceSelect"></select>
+            </div>
+            <div class="audio-setting">
+              <label for="audioInputSelect" data-i18n="micLabel">마이크</label>
+              <select id="audioInputSelect"></select>
+            </div>
+            <div class="audio-setting">
+              <label for="audioOutputSelect" data-i18n="speakerLabel">스피커</label>
+              <select id="audioOutputSelect"></select>
+            </div>
+            <div class="audio-setting">
+              <label for="budgetLimitInput" data-i18n="budgetLabel">비용 알림 기준 (달러)</label>
+              <div class="api-key-row"><input type="number" id="budgetLimitInput" min="0.1" step="0.5" value="5" inputmode="decimal"><button type="button" id="resetCostBtn" class="btn-secondary" data-i18n="resetCost">비용 0으로 되돌리기</button></div>
+              <small class="field-note" data-i18n="budgetNote">예상 비용이 이 금액을 넘으면 알려 드려요. 통역은 자동으로 멈추지 않아요.</small>
+            </div>
+            <div class="audio-setting">
+              <span class="setting-name" data-i18n="keysTitle">API 키</span>
+              <button type="button" id="openKeysBtn" class="btn-secondary" data-i18n="keysBtn">API 키 넣기·바꾸기</button>
+              <small class="field-note" id="keySummary"></small>
+            </div>
+            <details class="advanced">
+              <summary data-i18n="advancedLabel">고급</summary>
+            <div class="audio-setting">
+              <label for="gptVoiceSelect" data-i18n="gptVoiceLabel">GPT-Live 목소리</label>
+              <select id="gptVoiceSelect"></select>
+            </div>
+            <div class="audio-setting">
+              <label for="eagernessSelect" data-i18n="eagernessLabel">GPT-Live 통역 시작 시점</label>
+              <select id="eagernessSelect"><option value="low" data-i18n="eagernessLow">말이 다 끝난 뒤 (긴 문장)</option><option value="medium" selected data-i18n="eagernessMedium">보통</option><option value="high" data-i18n="eagernessHigh">말이 멈추면 바로 (짧은 대화)</option></select>
+            </div>
+            <div class="audio-setting">
+              <label for="settingsGlossaryRoutingSelect" data-i18n="routingLabel">동시통역에서 용어집을 쓰는 방법</label>
+              <select id="settingsGlossaryRoutingSelect"><option value="translate-first" data-i18n="routingAuto">번역 전용 모델 먼저, 안 되면 전환</option><option value="live-fallback" data-i18n="routingLive">용어집을 쓸 때는 항상 대화 모델</option></select>
+            </div>
+            <div class="audio-setting">
+              <label for="motionIntensitySelect" data-i18n="motionIntensityLabel">화면 움직임</label>
+              <select id="motionIntensitySelect"><option value="full" selected data-i18n="motionFull">모두 켜기</option><option value="subtle" data-i18n="motionSubtle">줄이기</option><option value="off" data-i18n="motionOff">끄기</option></select>
+            </div>
+              <div class="audio-setting">
+                <label class="ptt-toggle"><input type="checkbox" id="halfDuplexToggle" checked><span class="ptt-slider"></span><span class="ptt-label" data-i18n="halfDuplexLabel">번역 소리가 나오는 동안 내 마이크 끄기 (이어폰을 쓰면 꺼도 돼요)</span></label>
+                <small class="field-note" id="halfDuplexNote" data-i18n="halfDuplexGpt" hidden>GPT-Live는 자기 목소리를 스스로 걸러 내요. 이 설정은 Gemini에서만 쓰여요.</small>
+              </div>
+              <div class="audio-setting">
+                <label class="ptt-toggle"><input type="checkbox" id="noiseGateToggle"><span class="ptt-slider"></span><span class="ptt-label" data-i18n="noiseGateLabel">작은 주변 소음 걸러 내기</span></label>
+              </div>
+            </details>
+            <div class="audio-setting" id="logoutRow" hidden>
+              <button type="button" id="logoutBtn" class="btn-secondary"><span data-i18n="logoutBtn">이 기기에서 로그아웃</span></button>
+            </div>
+          <div class="audio-actions">
+            <button id="applyAudio" type="button" data-i18n="applySettings">설정 저장</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="modal-overlay hidden" id="installOverlay">
+      <div class="modal install-modal" role="dialog" aria-modal="true" aria-labelledby="installModalTitle">
+        <div class="modal-header">
+          <h2 id="installModalTitle" data-i18n="installModalTitle">홈 화면에 앱으로 설치하기</h2>
+          <button class="modal-close" id="closeInstallOverlay" aria-label="닫기" data-i18n-aria="closeBtn" type="button"><svg class="ic" aria-hidden="true"><use href="#i-close"/></svg></button>
+        </div>
+        <div class="modal-body">
+          <div id="installDirectWrap" class="install-direct-wrap hidden">
+            <button type="button" id="installDirectBtn" class="install-direct-btn" data-i18n="installNow">지금 설치하기</button>
+          </div>
+          <h3 data-i18n="installIosTitle">iPhone (Safari)</h3>
+          <p data-i18n="installIos">화면 아래 공유 버튼을 누르고 '홈 화면에 추가'를 고르세요.</p>
+          <h3 data-i18n="installAndroidTitle">Android (Chrome)</h3>
+          <p data-i18n="installAndroid">오른쪽 위 메뉴에서 '앱 설치'나 '홈 화면에 추가'를 고르세요.</p>
+          <p class="modal-hint" data-i18n="installHint">설치하면 주소창 없이 전체 화면으로 열려요.</p>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      (() => {
+        const root = document.documentElement;
+        const button = document.querySelector('.theme-sw');
+        const show = () => {
+          const isDark = root.dataset.theme === 'dark';
+          button.setAttribute('aria-checked', String(isDark));
+          document.querySelector('meta[name="theme-color"]')?.setAttribute('content', isDark ? '#0c0f16' : '#ffffff');
+        };
+        button.addEventListener('click', () => {
+          root.dataset.theme = root.dataset.theme === 'dark' ? 'light' : 'dark';
+          try { localStorage.setItem('live-translator.theme', root.dataset.theme); } catch { /* storage can be blocked */ }
+          show();
+        });
+        show();
+      })();
+    </script>
+  </body>
+</html>

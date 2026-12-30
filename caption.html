@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <!-- Changed from live-translator (Apache-2.0, Copyright 2025 Google LLC). See THIRD_PARTY_NOTICES.md. -->
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Live Translator — Caption Overlay</title>
+  <!-- theme-source: fallback - a switch of this project with CSS transitions only -->
+  <script>
+    /* Sets the theme before the first paint. */
+    (() => {
+      const STORAGE_KEY = 'live-translator.theme';
+      let saved = null;
+      try { saved = localStorage.getItem(STORAGE_KEY); } catch {}
+      document.documentElement.dataset.theme = saved === 'light' || saved === 'dark' ? saved : 'light';
+    })();
+  </script>
+  <style>
+    :root { --bg: #f6f7f9; --surface: #ffffff; --text: #1c1e21; --muted: #5c6370; --track: #d9d9d4; --track-on: #2c3550; --knob: #ffffff; --sun: #c77700; --moon: #e8ecff; --focus: #2457d6; }
+    :root[data-theme="dark"] { --bg: #0f1114; --surface: #1c1f24; --text: #eceef2; --muted: #9aa0a6; --track: #3a3a3f; --track-on: #3c4a78; --knob: #1f1f24; --sun: #ffb340; --moon: #dfe5ff; --focus: #8fb0ff; }
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    html, body { width: 100%; height: 100%; overflow: hidden; background: var(--bg); color: var(--text); font-family: -apple-system, BlinkMacSystemFont, "Pretendard", "Noto Sans KR", sans-serif; }
+    #video { position: fixed; inset: 0; width: 100%; height: 100%; object-fit: contain; display: block; }
+    #prompt { position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; background: var(--bg); color: var(--text); gap: 1rem; z-index: 10; padding: 1.5rem; text-align: center; }
+    #prompt h2 { font-size: 1.4rem; font-weight: 600; text-wrap: balance; }
+    #prompt p { font-size: 0.95rem; color: var(--muted); max-width: 28rem; line-height: 1.5; text-wrap: pretty; }
+    #prompt .actions { display: flex; gap: 0.75rem; flex-wrap: wrap; justify-content: center; }
+    #prompt button { padding: 0.7rem 1.4rem; font-size: 0.95rem; border: none; border-radius: 0.5rem; background: #1a73e8; color: #fff; cursor: pointer; }
+    #prompt.hidden { display: none; }
+    .top-bar { position: fixed; top: 16px; right: 16px; z-index: 40; display: flex; gap: 0.75rem; align-items: center; }
+    #fsBtn { padding: 0.5rem 1rem; font-size: 0.9rem; border: none; border-radius: 0.45rem; background: var(--surface); color: var(--text); cursor: pointer; box-shadow: 0 2px 8px rgb(0 0 0 / 0.15); }
+    #fsBtn.hidden { display: none; }
+    #lines { position: fixed; bottom: 20px; left: 16px; right: 16px; overflow: hidden; max-height: calc(100% - 40px); display: flex; flex-direction: column; align-items: center; gap: 4px; pointer-events: none; z-index: 20; }
+    .line { font-size: var(--caption-font-size, 32px); line-height: 1.4; color: #fff; background: rgba(15, 17, 20, 0.82); padding: 2px 14px; border-radius: 0.45rem; max-width: 100%; text-align: center; word-break: keep-all; overflow-wrap: anywhere; }
+    #settings { position: fixed; top: 16px; left: 16px; z-index: 40; padding: 12px; border-radius: 8px; background: var(--surface); color: var(--text); box-shadow: 0 2px 10px rgb(0 0 0 / 0.15); }
+    #settings summary { cursor: pointer; font-weight: 500; }
+    #settings label { display: flex; justify-content: space-between; gap: 16px; margin-top: 10px; font-size: 0.85rem; }
+    #settings input { width: 72px; font-size: 0.95rem; }
+    /* Theme switch: sun is light, moon is dark. */
+    .theme-sw{position:relative;flex:none;width:60px;height:34px;padding:0;border:0;border-radius:17px;background:var(--track);cursor:pointer;transition:background-color .2s}
+    .theme-sw[aria-checked="true"]{background:var(--track-on)}
+    .theme-sw:focus-visible{outline:2px solid var(--focus);outline-offset:3px}
+    .theme-sw span{position:absolute;top:3px;left:3px;display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--knob);transition:translate .2s ease-out}
+    .theme-sw[aria-checked="true"] span{translate:26px 0}
+    .theme-sw svg{width:18px;height:18px}
+    .theme-sw .sun{color:var(--sun)}
+    .theme-sw .moon{color:var(--moon)}
+    .theme-sw[aria-checked="true"] .sun,.theme-sw[aria-checked="false"] .moon{display:none}
+    @media (prefers-reduced-motion:reduce){.theme-sw,.theme-sw span{transition:none}}
+  </style>
+</head>
+<body>
+  <video id="video" autoplay muted></video>
+  <div class="top-bar">
+    <button id="fsBtn" class="hidden" type="button" title="Fullscreen (F)">Fullscreen</button>
+    <!-- aria-checked="true" means dark. -->
+    <button type="button" class="theme-sw" role="switch" aria-checked="false" aria-label="다크 테마" title="다크 테마">
+        <span>
+          <svg class="sun" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="4" fill="currentColor"/><path d="M10 1v3M10 16v3M1 10h3M16 10h3M3.6 3.6l2.2 2.2M14.2 14.2l2.2 2.2M16.4 3.6l-2.2 2.2M5.8 14.2l-2.2 2.2" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+          <svg class="moon" viewBox="0 0 20 20" aria-hidden="true"><path d="M8 2a8 8 0 1 0 10 10A7 7 0 0 1 8 2z" fill="currentColor"/></svg>
+        </span>
+    </button>
+  </div>
+  <div id="prompt">
+    <h2>Caption Overlay</h2>
+    <p>Display real-time translated subtitles over a mirrored window or standalone view.</p>
+    <div class="actions">
+      <button id="startCapture" type="button">Select Window</button>
+      <button id="captionsOnly" type="button">Captions only</button>
+    </div>
+  </div>
+  <details id="settings">
+    <summary>Caption settings</summary>
+    <label>Max chars/line <input id="maxChars" type="number" min="5" max="120"></label>
+    <label>Max lines <input id="maxLines" type="number" min="2" max="4"></label>
+    <label>Font size (px) <input id="fontSize" type="number" min="16" max="120"></label>
+  </details>
+  <div id="lines" aria-live="off"></div>
+
+  <script type="module">
+    import { DEFAULTS, normalizeSettings, visibleRows } from '/src/caption-layout.mjs';
+    const FADE_DELAY_MS = 8000;
+    const video = document.getElementById('video');
+    const prompt = document.getElementById('prompt');
+    const linesEl = document.getElementById('lines');
+    const channel = new BroadcastChannel('live-translator');
+    const storageKey = 'live-translator-caption-settings';
+    let currentEntry = null;
+    let entries = [];
+    let settings = { ...DEFAULTS };
+    try { settings = normalizeSettings(JSON.parse(localStorage.getItem(storageKey)) || DEFAULTS); } catch {}
+    const measureCtx = document.createElement('canvas').getContext('2d');
+
+    function applySettings() {
+      document.documentElement.style.setProperty('--caption-font-size', `${settings.fontSize}px`);
+      for (const key of Object.keys(DEFAULTS)) document.getElementById(key).value = settings[key];
+      render();
+    }
+    for (const key of Object.keys(DEFAULTS)) {
+      document.getElementById(key).addEventListener('change', (e) => {
+        settings = normalizeSettings({ ...settings, [key]: e.target.value || DEFAULTS[key] });
+        try { localStorage.setItem(storageKey, JSON.stringify(settings)); } catch {}
+        applySettings();
+      });
+    }
+    function render() {
+      entries = entries.filter((e) => e.expires > Date.now());
+      measureCtx.font = `${settings.fontSize}px ${getComputedStyle(linesEl).fontFamily}`;
+      const width = Math.max(1, linesEl.clientWidth - 24);
+      const rows = visibleRows(entries, settings, width, (t) => measureCtx.measureText(t).width);
+      while (linesEl.children.length > rows.length) linesEl.lastChild.remove();
+      rows.forEach((text, i) => {
+        let row = linesEl.children[i];
+        if (!row) { row = document.createElement('div'); row.className = 'line'; linesEl.appendChild(row); }
+        if (row.textContent !== text) row.textContent = text;
+      });
+    }
+    applySettings();
+    window.addEventListener('resize', render);
+    setInterval(render, 500);
+
+    document.getElementById('captionsOnly').addEventListener('click', () => {
+      prompt.classList.add('hidden');
+      document.getElementById('fsBtn').classList.remove('hidden');
+    });
+    document.getElementById('startCapture').addEventListener('click', async () => {
+      try {
+        video.srcObject = await navigator.mediaDevices.getDisplayMedia({ video: true, audio: false });
+        prompt.classList.add('hidden');
+        document.getElementById('fsBtn').classList.remove('hidden');
+      } catch {}
+    });
+    document.getElementById('fsBtn').addEventListener('click', () => {
+      document.documentElement.requestFullscreen?.().catch(() => {});
+    });
+    channel.addEventListener('message', ({ data }) => {
+      if (data.type === 'outputTranscription') {
+        if (!currentEntry) {
+          currentEntry = { text: data.text, expires: Date.now() + FADE_DELAY_MS };
+          entries.push(currentEntry);
+        } else {
+          currentEntry.text = data.text;
+          currentEntry.expires = Date.now() + FADE_DELAY_MS;
+        }
+        if (data.finished) currentEntry = null;
+        render();
+      } else if (data.type === 'turnComplete') {
+        currentEntry = null;
+      }
+    });
+  </script>
+  <script>
+    (() => {
+      const root = document.documentElement;
+      const button = document.querySelector('.theme-sw');
+      const show = () => {
+        const isDark = root.dataset.theme === 'dark';
+        button.setAttribute('aria-checked', String(isDark));
+        document.querySelector('meta[name="theme-color"]')?.setAttribute('content', isDark ? '#0c0f16' : '#ffffff');
+      };
+      button.addEventListener('click', () => {
+        root.dataset.theme = root.dataset.theme === 'dark' ? 'light' : 'dark';
+        try { localStorage.setItem('live-translator.theme', root.dataset.theme); } catch { /* storage can be blocked */ }
+        show();
+      });
+      show();
+    })();
+  </script>
+</body>
+</html>

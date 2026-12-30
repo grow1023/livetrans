@@ -1,0 +1,10 @@
+# Secrets and local files must not reach the build stage.
+.env*
+.certs
+.vercel
+.git
+.github
+node_modules
+dist
+assets
+tests

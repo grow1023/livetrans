@@ -1,0 +1,44 @@
+{
+  "schemaVersion": 1,
+  "profile": "public-full",
+  "intent": {
+    "visibility": "public",
+    "images": "required",
+    "languages": [
+      "en",
+      "ko"
+    ],
+    "release": "not_requested",
+    "description": "Travel interpreter for your phone: talk across languages and read menus with the camera. Bring your own OpenAI or Gemini API key.",
+    "homepage": "",
+    "topics": [
+      "bring-your-own-key",
+      "gemini-live",
+      "gpt-live",
+      "interpreter",
+      "ocr",
+      "openai",
+      "pwa",
+      "speech-translation",
+      "translator",
+      "travel"
+    ]
+  },
+  "approvals": {
+    "images": true,
+    "publish": false,
+    "release": false
+  },
+  "local": {
+    "artifacts": "pending",
+    "version": "pending"
+  },
+  "remote": {
+    "push": "pending",
+    "metadata": "pending",
+    "tag": "not_requested",
+    "release": "not_requested",
+    "verification": "pending"
+  },
+  "result": "incomplete"
+}
