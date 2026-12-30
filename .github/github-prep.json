@@ -1,0 +1,110 @@
+{
+  "schemaVersion": 1,
+  "repoType": "app",
+  "mode": "baseline",
+  "baselineCommit": null,
+  "reviewedHead": "aa87342a1e4b785307b6ae2e8f9221b5c6d979ce",
+  "references": [
+    {
+      "repo": "kazunori279/live-translator",
+      "commit": "e1830cac2b7c0a7daad68cd9c49cd37c0eb99dd9",
+      "inspected": [
+        "README.md",
+        "LICENSE"
+      ],
+      "adopted": [
+        "The project that this app started from: Apache-2.0 license and its copyright line are kept"
+      ],
+      "rejected": [
+        "One long guide of 800 lines: a newcomer needs the first start on one screen"
+      ]
+    },
+    {
+      "repo": "ChatGPTNextWeb/NextChat",
+      "commit": "5d91d55e008ead1ed775eb5c20afd7cd92028c5f",
+      "inspected": [
+        "README.md",
+        ".env.template"
+      ],
+      "adopted": [
+        "A button that deploys to a host, an example file for the variables, and an optional access password"
+      ],
+      "rejected": [
+        "Sponsors before the features",
+        "Sample values such as your-password that a user can leave in place"
+      ]
+    },
+    {
+      "repo": "openai/openai-realtime-console",
+      "commit": "ab8b8f5852b47ec1b9ef73bf566851d0eeafddbb",
+      "inspected": [
+        "README.md"
+      ],
+      "adopted": [
+        "Names the page where the API key is made before the first command"
+      ],
+      "rejected": [
+        "A key only in a file on the server: users of a phone enter it in the app"
+      ]
+    }
+  ],
+  "reproducibility": {
+    "prerequisites": [
+      "Node.js 22 or 24"
+    ],
+    "install": {
+      "command": "npm ci",
+      "status": "unverified",
+      "evidence": "",
+      "reason": "A clean install runs in CI after the first push"
+    },
+    "test": {
+      "command": "npm test",
+      "status": "unverified",
+      "evidence": "393 tests passed on the computer of the author, with packages that were installed before",
+      "reason": ""
+    },
+    "build": {
+      "command": "npm run build",
+      "status": "unverified",
+      "evidence": "The build passed on the computer of the author",
+      "reason": ""
+    }
+  },
+  "ci": {
+    "workflows": [
+      ".github/workflows/ci.yml",
+      ".github/workflows/codeql.yml"
+    ],
+    "remote": "unverified",
+    "runUrl": "",
+    "runSha": ""
+  },
+  "license": {
+    "status": "present",
+    "file": "LICENSE",
+    "attribution": [
+      "THIRD_PARTY_NOTICES.md"
+    ]
+  },
+  "privacy": {
+    "gaps": []
+  },
+  "diffReview": null,
+  "readiness": {
+    "verified": [
+      "Five independent reviews before publication, and the confirmed findings are repaired",
+      "Conversation and camera translation in Chromium with an OpenAI key alone and with a Gemini key alone"
+    ],
+    "unverified": [
+      "reproducibility.install",
+      "reproducibility.test",
+      "reproducibility.build",
+      "ci",
+      "a real phone",
+      "a real Vercel deployment without a password",
+      "the Dockerfile"
+    ],
+    "blocked": []
+  }
+}
